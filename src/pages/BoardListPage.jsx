@@ -20,13 +20,13 @@ export default function BoardListPage() {
         setLoading(true);
         setError("");
 
-        const response = await getBoards();
-        setBoardData(response);
+        const result = await getBoards();
+        setBoardData(result.posts);
 
       } catch (error) {
 
         console.error(error);
-        setError("게시글 목록을 불러오지 못했습니다.");
+        alert(error.message);
 
       } finally {
 
@@ -106,7 +106,9 @@ export default function BoardListPage() {
                               {data.author}
                             </td>
                             <td>
-                              {data.createdAt || "_"}
+                              {data.createdAt
+                                ? new Date(data.createdAt).toLocaleDateString("ko-KR").replace(/\.$/, "")
+                                : "_"}
                             </td>
                           </tr>
                         )

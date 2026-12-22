@@ -1,68 +1,84 @@
 /* 게시글 등록 API */
 export async function createBoard(data) {
 
-  const response = await fetch("http://localhost:3001/board", {
+  const response = await fetch("/api/posts", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify({
+      title: data.title.trim(),
+      author: data.author.trim(),
+      content: data.content.trim()
+    })
   })
+
+  const result = await response.json();
 
   if (!response.ok) {
 
-    throw new Error("게시글 등록 실패");
+    throw new Error(result.message);
 
   };
 
-  return response.json();
+  return result;
 
 }
 
 /* 게시글 목록 조회 API */
 export async function getBoards() {
 
-  const response = await fetch("http://localhost:3001/board", {
+  const response = await fetch("/api/posts", {
     method: "GET"
   })
 
+  const result = await response.json();
+
   if (!response.ok) {
 
-    throw new Error("게시글 조회 실패");
+    throw new Error(result.message);
 
   };
 
-  return response.json();
+  return result;
 
 }
 
 /* 게시글 상세 조회 API */
 export async function getBoard(id) {
 
-  const response = await fetch(`http://localhost:3001/board/${id}`, {
+  const response = await fetch(`/api/posts/${id}`, {
     method: "GET"
   })
 
+  const result = await response.json();
+
   if (!response.ok) {
 
-    throw new Error("게시글 조회 실패");
+    throw new Error(result.message);
 
   };
 
-  return response.json();
+  return result;
 
 }
 
 /* 게시글 수정 API */
 export async function updateBoard(id, data) {
 
-  const response = await fetch(`http://localhost:3001/board/${id}`, {
-    method: "PATCH",
+  const response = await fetch(`/api/posts/${id}`, {
+    method: "PUT",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(data)
+    body: JSON.stringify({
+      title: data.title.trim(),
+      author: data.author.trim(),
+      content: data.content.trim()
+    })
   });
+
+  const result = await response.json();
 
   if (!response.ok) {
 
@@ -70,14 +86,14 @@ export async function updateBoard(id, data) {
 
   }
 
-  return response.json();
+  return result;
 
 }
 
 /* 게시글 삭제 API */
 export async function deleteBoard(id) {
 
-  const response = await fetch(`http://localhost:3001/board/${id}`, {
+  const response = await fetch(`/api/posts/${id}`, {
     method: "DELETE",
   })
 

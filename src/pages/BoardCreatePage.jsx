@@ -102,15 +102,19 @@ export default function BoardCreatePage() {
 
       setSubmitting(true);
 
-      await createBoard(formData);
+      const result = await createBoard({
+        title: formData.title.trim(),
+        author: formData.author.trim(),
+        content: formData.content.trim()
+      });
 
-      alert("게시글 등록 완료");
+      alert(result.message);
       navigate("/board-list");
 
     } catch (error) {
 
       console.error(error);
-      alert("게시글 등록 실패");
+      alert(error.message);
 
     } finally {
 

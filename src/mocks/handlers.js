@@ -1,0 +1,181 @@
+
+import { http, HttpResponse } from "msw";
+
+const posts = [];
+
+export const handlers = [
+
+  /* 게시글 등록 API */
+  http.post("/api/posts", async function ({ request }) {
+
+    const data = await request.json();
+
+    /* 등록 실패 처리 */
+    if (!data.title || !data.content || !data.author) {
+      return HttpResponse.json(
+        {
+          message: "게시글 등록에 실패했습니다."
+        },
+        {
+          status: 400
+        }
+      );
+    }
+
+    /* 게시글 생성 */
+    const post = {
+      id: posts.length + 1,
+      title: data.title,
+      content: data.content,
+      author: data.author,
+      createdAt: new Date().toISOString()
+    };
+
+    posts.push(post);
+
+    /* 등록 성공 응답 */
+    return HttpResponse.json(
+      {
+        message: "게시글이 등록되었습니다.",
+        post: post
+      },
+      {
+        status: 201
+      }
+    );
+
+  }),
+
+  /* 게시글 목록 조회 API */
+  http.get("/api/posts", function () {
+
+    return HttpResponse.json(
+      {
+        message: "게시글 목록 조회 완료",
+        posts: posts
+      },
+      {
+        status: 200
+      }
+    );
+
+  }),
+
+  /* 게시글 상세 조회 API */
+  http.get("/api/posts/:id", function ({ params }) {
+
+    const post = posts.find(function (data) {
+      return data.id === Number(params.id);
+    });
+
+    /* 게시글 조회 실패 */
+    if (!post) {
+      return HttpResponse.json(
+        {
+          message: "게시글을 찾을 수 없습니다."
+        },
+        {
+          status: 404
+        }
+      );
+    }
+
+    /* 게시글 조회 성공 */
+    return HttpResponse.json(
+      {
+        message: "게시글 상세 조회 완료",
+        post: post
+      },
+      {
+        status: 200
+      }
+    );
+
+  }),
+
+  /* 게시글 수정 API */
+  http.put("/api/posts/:id", async function ({ params, request }) {
+
+    const data = await request.json();
+
+    const post = posts.find(function (item) {
+      return item.id === Number(params.id);
+    });
+
+    /* 게시글 수정 실패 */
+    if (!post) {
+      return HttpResponse.json(
+        {
+          message: "게시글을 찾을 수 없습니다."
+        },
+        {
+          status: 404
+        }
+      );
+    }
+
+    /* 수정 데이터 검증 */
+    if (!data.title || !data.content || !data.author) {
+      return HttpResponse.json(
+        {
+          message: "게시글 수정에 실패했습니다."
+        },
+        {
+          status: 400
+        }
+      );
+    }
+
+    /* 게시글 수정 */
+    post.title = data.title;
+    post.author = data.author;
+    post.content = data.content;
+
+    /* 수정 성공 응답 */
+    return HttpResponse.json(
+      {
+        message: "게시글이 수정되었습니다.",
+        post: post
+      },
+      {
+        status: 200
+      }
+    );
+
+  }),
+
+  /* 게시글 삭제 API */
+  http.delete("/api/posts/:id", function ({ params }) {
+
+    const index = posts.findIndex(function (data) {
+      return data.id === Number(params.id);
+    });
+
+    /* 게시글 삭제 실패 */
+    if (index === -1) {
+      return HttpResponse.json(
+        {
+          message: "게시글을 찾을 수 없습니다."
+        },
+        {
+          status: 404
+        }
+      );
+    }
+
+    /* 게시글 삭제 */
+    posts.splice(index, 1);
+
+    /* 삭제 성공 응답 */
+    return HttpResponse.json(
+      {
+        message: "게시글이 삭제되었습니다."
+      },
+      {
+        status: 200
+      }
+    );
+
+  }),
+
+];
