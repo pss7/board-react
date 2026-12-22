@@ -32,15 +32,15 @@ export default function BoardDetailPage() {
 
       setDeleting(true);
 
-      await deleteBoard(id);
+      const result = await deleteBoard(id);
 
-      alert("게시글 삭제 완료");
+      alert(result.message);
       navigate("/board-list");
 
     } catch (error) {
 
       console.error(error);
-      alert("게시글 삭제 실패");
+      alert(error.message);
 
     } finally {
 
@@ -60,13 +60,13 @@ export default function BoardDetailPage() {
         setLoading(true);
         setError("");
 
-        const response = await getBoard(id);
-        setBoardData(response);
+        const result = await getBoard(id);
+        setBoardData(result.post);
 
       } catch (error) {
 
         console.error(error);
-        setError("게시글을 불러오지 못했습니다.");
+        setError(error.message);
 
       } finally {
 
@@ -106,7 +106,9 @@ export default function BoardDetailPage() {
 
                       <div className="boardDetailInfo">
                         <span>작성자 : {boardData.author}</span>
-                        <span>작성일 : {boardData.createdAt || "-"}</span>
+                        <span>작성일 : {boardData.createdAt
+                          ? new Date(boardData.createdAt).toLocaleDateString("ko-KR").replace(/\.$/, "")
+                          : "_"}</span>
                       </div>
                     </div>
 

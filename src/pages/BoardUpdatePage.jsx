@@ -96,9 +96,9 @@ export default function BoardUpdatePage() {
         setLoading(true);
         setError("");
 
-        const response = await getBoard(id);
+        const result = await getBoard(id);
 
-        setFormData(response);
+        setFormData(result.post);
 
       } catch (error) {
 
@@ -138,15 +138,19 @@ export default function BoardUpdatePage() {
 
       setSubmitting(true);
 
-      await updateBoard(id, formData);
+      const result = await updateBoard(id, {
+        title: formData.title,
+        author: formData.author,
+        content: formData.content
+      });
 
-      alert("게시글 수정 완료");
+      alert(result.message);
       navigate("/board-list");
 
     } catch (error) {
 
       console.error(error);
-      alert("게시글 수정 실패");
+      alert(error.message);
 
     } finally {
 
