@@ -26,19 +26,21 @@ export async function createBoard(data) {
 }
 
 /* 게시글 목록 조회 API */
-export async function getBoards() {
+export async function getBoards(sort) {
 
-  const response = await fetch("/api/posts", {
+  const params = new URLSearchParams({
+    sort: sort
+  });
+
+  const response = await fetch(`/api/posts?${params}`, {
     method: "GET"
-  })
+  });
 
   const result = await response.json();
 
   if (!response.ok) {
-
     throw new Error(result.message);
-
-  };
+  }
 
   return result;
 

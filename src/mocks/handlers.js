@@ -47,12 +47,33 @@ export const handlers = [
   }),
 
   /* 게시글 목록 조회 API */
-  http.get("/api/posts", function () {
+  http.get("/api/posts", function ({ request }) {
+
+    const url = new URL(request.url);
+    const sort = url.searchParams.get("sort");
+
+    console.log("정렬 기준:", sort);
+
+    let sortedPosts = [...posts];
+
+    if (sort === "latest") {
+      sortedPosts.sort(function (a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+    }
+
+    if (sort === "oldest") {
+      sortedPosts.sort(function (a, b) {
+        return new Date(a.createdAt) - new Date(b.createdAt);
+      });
+    }
+
+    console.log("정렬 결과:", sortedPosts);
 
     return HttpResponse.json(
       {
         message: "게시글 목록 조회 완료",
-        posts: posts
+        posts: sortedPosts
       },
       {
         status: 200
