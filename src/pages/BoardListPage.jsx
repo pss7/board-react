@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Main from "../components/layout/Main";
 import { useEffect, useState } from "react";
 import { getBoards } from "../api/boardApi";
@@ -10,6 +10,15 @@ export default function BoardListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  /* URL 파라미터 */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sort = searchParams.get("sort") || "all";
+
+  /* 정렬 변경 */
+  function handleSort(e) {
+    setSearchParams({ sort: e.currentTarget.value });
+  }
+
   /* 게시글 목록 조회 */
   useEffect(function () {
 
@@ -20,7 +29,7 @@ export default function BoardListPage() {
         setLoading(true);
         setError("");
 
-        const result = await getBoards();
+        const result = await getBoards(sort);
         setBoardData(result.posts);
 
       } catch (error) {
@@ -38,7 +47,7 @@ export default function BoardListPage() {
 
     fetchBoard();
 
-  }, []);
+  }, [sort]);
 
   return (
     <Main>
@@ -62,9 +71,24 @@ export default function BoardListPage() {
 
             {/* 게시글 정렬 */}
             <div className="boardSortBox">
-              <button type="button" className="active">전체</button>
-              <button type="button">최신순</button>
-              <button type="button">오래된 순</button>
+              <button
+                type="button"
+                value="all"
+                onClick={handleSort}
+                className={sort === "all" && "active"}
+              >전체</button>
+              <button
+                type="button"
+                value="latest"
+                onClick={handleSort}
+                className={sort === "latest" && "active"}
+              >최신순</button>
+              <button
+                type="button"
+                value="oldest"
+                onClick={handleSort}
+                className={sort === "oldest" && "active"}
+              >오래된 순</button>
             </div>
 
             {/* 게시글 목록 */}
