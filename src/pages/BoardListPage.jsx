@@ -5,18 +5,35 @@ import { getBoards } from "../api/boardApi";
 
 export default function BoardListPage() {
 
+  /* URL 파라미터 */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sort = searchParams.get("sort") || "all";
+  const keyword = searchParams.get("keyword") || "";
+
   /* 상태관리 */
   const [boardData, setBoardData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  /* URL 파라미터 */
-  const [searchParams, setSearchParams] = useSearchParams();
-  const sort = searchParams.get("sort") || "all";
+  const [search, setSearch] = useState(keyword);
 
   /* 정렬 변경 */
   function handleSort(e) {
     setSearchParams({ sort: e.currentTarget.value });
+  }
+
+  /* 검색어 입력 */
+  function handleSearch(e) {
+    setSearch(e.currentTarget.value);
+  }
+
+  /* 검색 실행 */
+  function handleSearchSubmit(e) {
+    e.preventDefault();
+
+    setSearchParams({
+      sort: sort,
+      keyword: search.trim()
+    });
   }
 
   /* 게시글 목록 조회 */
@@ -29,7 +46,7 @@ export default function BoardListPage() {
         setLoading(true);
         setError("");
 
-        const result = await getBoards(sort);
+        const result = await getBoards(sort, keyword);
         setBoardData(result.posts);
 
       } catch (error) {
@@ -47,7 +64,7 @@ export default function BoardListPage() {
 
     fetchBoard();
 
-  }, [sort]);
+  }, [sort, keyword]);
 
   return (
     <Main>
@@ -60,13 +77,15 @@ export default function BoardListPage() {
             <h1>게시판</h1>
 
             {/* 게시글 검색 */}
-            <form className="boardSearchBox">
+            <form className="boardSearchBox" onSubmit={handleSearchSubmit}>
               <input
                 type="text"
                 name="search"
+                value={search}
+                onChange={handleSearch}
                 placeholder="게시글 제목을 검색하세요."
               />
-              <button type="button">검색</button>
+              <button type="submit">검색</button>
             </form>
 
             {/* 게시글 정렬 */}

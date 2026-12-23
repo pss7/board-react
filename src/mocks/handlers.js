@@ -51,24 +51,35 @@ export const handlers = [
 
     const url = new URL(request.url);
     const sort = url.searchParams.get("sort");
+    const keyword = url.searchParams.get("keyword");
 
     console.log("정렬 기준:", sort);
+    console.log("검색어:", keyword);
 
     let sortedPosts = [...posts];
 
+    /* 게시글 검색 */
+    if (keyword) {
+      sortedPosts = sortedPosts.filter(function (data) {
+        return data.title.includes(keyword);
+      });
+    }
+
+    /* 최신순 정렬 */
     if (sort === "latest") {
       sortedPosts.sort(function (a, b) {
         return new Date(b.createdAt) - new Date(a.createdAt);
       });
     }
 
+    /* 오래된 순 정렬 */
     if (sort === "oldest") {
       sortedPosts.sort(function (a, b) {
         return new Date(a.createdAt) - new Date(b.createdAt);
       });
     }
 
-    console.log("정렬 결과:", sortedPosts);
+    console.log("검색 및 정렬 결과:", sortedPosts);
 
     return HttpResponse.json(
       {
