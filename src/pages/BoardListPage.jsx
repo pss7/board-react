@@ -5,14 +5,14 @@ import { getBoards } from "../api/boardApi";
 
 export default function BoardListPage() {
 
+  /* URL 파라미터 */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sort = searchParams.get("sort") || "all";
+
   /* 상태관리 */
   const [boardData, setBoardData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  /* URL 파라미터 */
-  const [searchParams, setSearchParams] = useSearchParams();
-  const sort = searchParams.get("sort") || "all";
 
   /* 정렬 변경 */
   function handleSort(e) {
