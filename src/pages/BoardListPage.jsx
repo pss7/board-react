@@ -9,12 +9,55 @@ export default function BoardListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const sort = searchParams.get("sort") || "all";
   const keyword = searchParams.get("keyword") || "";
+  const currentPage = Number(searchParams.get("page")) || 1;
 
   /* 상태관리 */
   const [boardData, setBoardData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState(keyword);
+
+  /* 페이지네이션 */
+  const pageSize = 10;
+
+  /* 전체 페이지 수 */
+  const totalPages = Math.ceil(boardData.length / pageSize);
+
+  /* 게시글 시작 위치 */
+  const startIndex = (currentPage - 1) * pageSize;
+
+  /* 현재 페이지 게시글 */
+  const currentPosts = boardData.slice(startIndex, startIndex + pageSize);
+
+  /* 페이지 번호 배열 */
+  const pageNumbers = [];
+
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
+  }
+
+  /* 페이지 변경 */
+  function handlePageChange(page) {
+    setSearchParams({
+      sort: sort,
+      keyword: keyword,
+      page: page
+    });
+  }
+
+  /* 이전 페이지 */
+  function handlePrevPage() {
+    if (currentPage > 1) {
+      handlePageChange(currentPage - 1);
+    }
+  }
+
+  /* 다음 페이지 */
+  function handleNextPage() {
+    if (currentPage < totalPages) {
+      handlePageChange(currentPage + 1);
+    }
+  }
 
   /* 정렬 변경 */
   function handleSort(e) {
@@ -134,7 +177,7 @@ export default function BoardListPage() {
                       </tr>
                     ) : boardData.length > 0 ? (
 
-                      boardData.map(function (data) {
+                      currentPosts.map(function (data) {
                         return (
                           <tr key={data.id}>
                             <td>
@@ -172,11 +215,38 @@ export default function BoardListPage() {
 
             {/* 페이지네이션 */}
             <div className="boardPagination">
-              <button type="button" disabled>이전</button>
-              <button type="button" className="active">1</button>
-              <button type="button">2</button>
-              <button type="button">3</button>
-              <button type="button">다음</button>
+              <button
+                type="button"
+                disabled={currentPage === 1}
+                onClick={handlePrevPage}
+              >
+                이전
+              </button>
+
+              {
+                pageNumbers.map(function (page) {
+                  return (
+                    <button
+                      key={page}
+                      type="button"
+                      className={currentPage === page ? "active" : ""}
+                      onClick={function () {
+                        handlePageChange(page);
+                      }}
+                    >
+                      {page}
+                    </button>
+                  );
+                })
+              }
+
+              <button
+                type="button"
+                disabled={currentPage === totalPages}
+                onClick={handleNextPage}
+              >
+                다음
+              </button>
             </div>
 
             {/* 하단 버튼 */}
