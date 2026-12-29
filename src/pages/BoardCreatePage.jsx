@@ -144,6 +144,7 @@ export default function BoardCreatePage() {
                     type="text"
                     id="title"
                     name="title"
+                    value={formData.title}
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder="제목을 입력해주세요."
@@ -166,6 +167,7 @@ export default function BoardCreatePage() {
                     type="text"
                     id="author"
                     name="author"
+                    value={formData.author}
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder="작성자를 입력해주세요."
@@ -187,6 +189,7 @@ export default function BoardCreatePage() {
                   <textarea
                     id="content"
                     name="content"
+                    value={formData.content}
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder="내용을 입력해주세요."
