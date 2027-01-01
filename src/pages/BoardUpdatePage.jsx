@@ -17,10 +17,53 @@ export default function BoardUpdatePage() {
     author: "",
     content: ""
   });
+  const [existingFiles, setExistingFiles] = useState([]);
+  const [newFiles, setNewFiles] = useState([]);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  /* 새 첨부파일 선택 */
+  function handleFileChange(e) {
+    const selectedFiles = Array.from(e.target.files);
+
+    const maxSize = 10 * 1024 * 1024;
+    const allowedExtensions = ["jpg", "jpeg", "png", "pdf", "docx", "xlsx"];
+
+    const validFiles = selectedFiles.filter(function (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+
+      return file.size <= maxSize && allowedExtensions.includes(extension);
+    });
+
+    const availableCount = 5 - existingFiles.length - newFiles.length;
+    const filesToAdd = validFiles.slice(0, availableCount);
+
+    setNewFiles(function (prevFiles) {
+      return [...prevFiles, ...filesToAdd];
+    });
+
+    e.target.value = "";
+  }
+
+  /* 기존 첨부파일 삭제 */
+  function handleExistingFileRemove(index) {
+    setExistingFiles(function (prevFiles) {
+      return prevFiles.filter(function (file, fileIndex) {
+        return fileIndex !== index;
+      });
+    });
+  }
+
+  /* 새 첨부파일 삭제 */
+  function handleNewFileRemove(index) {
+    setNewFiles(function (prevFiles) {
+      return prevFiles.filter(function (file, fileIndex) {
+        return fileIndex !== index;
+      });
+    });
+  }
 
   /* 유효성 검사 */
   function validateForm(data) {
@@ -98,7 +141,13 @@ export default function BoardUpdatePage() {
 
         const result = await getBoard(id);
 
-        setFormData(result.post);
+        setFormData({
+          title: result.post.title,
+          author: result.post.author,
+          content: result.post.content
+        });
+
+        setExistingFiles(result.post.files || []);
 
       } catch (error) {
 
@@ -141,7 +190,9 @@ export default function BoardUpdatePage() {
       const result = await updateBoard(id, {
         title: formData.title,
         author: formData.author,
-        content: formData.content
+        content: formData.content,
+        existingFiles: existingFiles,
+        newFiles: newFiles
       });
 
       alert(result.message);
@@ -267,6 +318,7 @@ export default function BoardUpdatePage() {
                             className="blind"
                             multiple
                             accept=".jpg,.jpeg,.png,.pdf,.docx,.xlsx"
+                            onChange={handleFileChange}
                           />
 
                           <label htmlFor="files" className="fileSelectBtn">
@@ -282,16 +334,44 @@ export default function BoardUpdatePage() {
 
                         {/* 기존 첨부파일 목록 */}
                         <ul className="fileList">
-                          <li>
-                            <span>sample.jpg</span>
-                            <button type="button">삭제</button>
-                          </li>
-
-                          <li>
-                            <span>document.pdf</span>
-                            <button type="button">삭제</button>
-                          </li>
+                          {existingFiles.map(function (file, index) {
+                            return (
+                              <li key={`${file.name}-${index}`}>
+                                <span>{file.name}</span>
+                                <button
+                                  type="button"
+                                  onClick={function () {
+                                    handleExistingFileRemove(index);
+                                  }}
+                                >
+                                  삭제
+                                </button>
+                              </li>
+                            );
+                          })}
                         </ul>
+
+                        {/* 새로 선택한 첨부파일 */}
+                        {newFiles.length > 0 && (
+                          <ul className="fileList">
+                            {newFiles.map(function (file, index) {
+                              return (
+                                <li key={`${file.name}-${index}`}>
+                                  <span>{file.name}</span>
+                                  <button
+                                    type="button"
+                                    onClick={function () {
+                                      handleNewFileRemove(index);
+                                    }}
+                                  >
+                                    삭제
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+
                       </div>
 
                     </form>
