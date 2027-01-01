@@ -14,8 +14,80 @@ export default function BoardCreatePage() {
     author: "",
     content: ""
   });
+  const [files, setFiles] = useState([]);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  /* 첨부파일 선택 */
+  function handleFileChange(e) {
+    const selectedFiles = Array.from(e.target.files);
+
+    /* 파일당 최대 용량: 10MB */
+    const maxFileSize = 10 * 1024 * 1024;
+
+    /* 허용할 파일 확장자 */
+    const allowedExtensions = [
+      "jpg",
+      "jpeg",
+      "png",
+      "pdf",
+      "docx",
+      "xlsx"
+    ];
+
+    /* 파일 크기 및 확장자 검사 */
+    const validFiles = selectedFiles.filter(function (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+
+      return (
+        file.size <= maxFileSize &&
+        allowedExtensions.includes(extension)
+      );
+    });
+
+    /* 유효하지 않은 파일 안내 */
+    if (validFiles.length < selectedFiles.length) {
+      alert("허용되지 않는 파일 형식이거나 10MB를 초과한 파일이 있습니다.");
+    }
+
+    /* 추가 가능한 파일 개수 */
+    const availableCount = 5 - files.length;
+
+    if (availableCount <= 0) {
+      alert("첨부파일은 최대 5개까지 첨부할 수 있습니다.");
+      e.target.value = "";
+      return;
+    }
+
+    /* 추가 가능한 개수만큼 선택 */
+    const filesToAdd = validFiles.slice(0, availableCount);
+
+    if (validFiles.length > availableCount) {
+      alert("첨부파일은 최대 5개까지 첨부할 수 있습니다.");
+    }
+
+    /* 파일 상태 업데이트 */
+    setFiles(function (prev) {
+      return [
+        ...prev,
+        ...filesToAdd
+      ];
+    });
+
+    /* 동일한 파일 재선택 가능하도록 초기화 */
+    e.target.value = "";
+  }
+
+  /* 첨부파일 삭제 */
+  function handleFileRemove(index) {
+
+    const updatedFiles = files.filter(function (file, i) {
+      return i !== index;
+    });
+
+    setFiles(updatedFiles);
+
+  }
 
   /* 유효성 검사 */
   function validateForm(data) {
@@ -105,7 +177,8 @@ export default function BoardCreatePage() {
       const result = await createBoard({
         title: formData.title.trim(),
         author: formData.author.trim(),
-        content: formData.content.trim()
+        content: formData.content.trim(),
+        files: files
       });
 
       alert(result.message);
@@ -217,16 +290,49 @@ export default function BoardCreatePage() {
                       name="files"
                       className="blind"
                       multiple
+                      accept=".jpg,.jpeg,.png,.pdf,.docx,.xlsx"
+                      onChange={handleFileChange}
                     />
 
                     <label htmlFor="files" className="fileSelectBtn">
                       파일 선택
                     </label>
 
-                    <span className="fileGuide">선택된 파일 없음</span>
+                    <span className="fileGuide">
+                      {
+                        files.length > 0
+                          ? files.map(function (file) {
+                            return file.name;
+                          }).join(", ")
+                          : "선택된 파일 없음"
+                      }
+                    </span>
+
                   </div>
 
                   <p className="fileInfo">최대 5개, 파일당 10MB</p>
+
+                  {/* 선택한 첨부파일 목록 */}
+                  <ul className="fileList">
+                    {
+                      files.map(function (file, index) {
+                        return (
+                          <li key={`${file.name}-${index}`}>
+                            <span>{file.name}</span>
+                            <button
+                              type="button"
+                              onClick={function () {
+                                handleFileRemove(index);
+                              }}
+                            >
+                              삭제
+                            </button>
+                          </li>
+                        );
+                      })
+                    }
+                  </ul>
+
                 </div>
 
               </form>

@@ -8,10 +8,15 @@ export const handlers = [
   /* 게시글 등록 API */
   http.post("/api/posts", async function ({ request }) {
 
-    const data = await request.json();
+    const formData = await request.formData();
 
-    /* 등록 실패 처리 */
-    if (!data.title || !data.content || !data.author) {
+    const title = formData.get("title");
+    const content = formData.get("content");
+    const author = formData.get("author");
+
+    const files = formData.getAll("files");
+
+    if (!title || !content || !author) {
       return HttpResponse.json(
         {
           message: "게시글 등록에 실패했습니다."
@@ -22,18 +27,23 @@ export const handlers = [
       );
     }
 
-    /* 게시글 생성 */
     const post = {
       id: posts.length + 1,
-      title: data.title,
-      content: data.content,
-      author: data.author,
+      title: title,
+      content: content,
+      author: author,
+      files: files.map(function (file) {
+        return {
+          name: file.name,
+          size: file.size,
+          type: file.type
+        };
+      }),
       createdAt: new Date().toISOString()
     };
 
     posts.push(post);
 
-    /* 등록 성공 응답 */
     return HttpResponse.json(
       {
         message: "게시글이 등록되었습니다.",
@@ -94,54 +104,59 @@ export const handlers = [
   }),
 
   /* 게시글 수정 API */
-  http.put("/api/posts/:id", async function ({ params, request }) {
+  http.put("/api/posts/:id", async function ({ request, params }) {
+    const formData = await request.formData();
 
-    const data = await request.json();
+    const title = formData.get("title");
+    const author = formData.get("author");
+    const content = formData.get("content");
 
-    const post = posts.find(function (item) {
-      return item.id === Number(params.id);
+    const existingFiles = JSON.parse(
+      formData.get("existingFiles") || "[]"
+    );
+
+    const newFiles = formData.getAll("files");
+
+    const post = posts.find(function (data) {
+      return data.id === Number(params.id);
     });
 
-    /* 게시글 수정 실패 */
     if (!post) {
       return HttpResponse.json(
-        {
-          message: "게시글을 찾을 수 없습니다."
-        },
-        {
-          status: 404
-        }
+        { message: "게시글을 찾을 수 없습니다." },
+        { status: 404 }
       );
     }
 
-    /* 수정 데이터 검증 */
-    if (!data.title || !data.content || !data.author) {
+    if (!title || !author || !content) {
       return HttpResponse.json(
-        {
-          message: "게시글 수정에 실패했습니다."
-        },
-        {
-          status: 400
-        }
+        { message: "게시글 수정에 실패했습니다." },
+        { status: 400 }
       );
     }
 
-    /* 게시글 수정 */
-    post.title = data.title;
-    post.author = data.author;
-    post.content = data.content;
+    post.title = title;
+    post.author = author;
+    post.content = content;
 
-    /* 수정 성공 응답 */
+    post.files = [
+      ...existingFiles,
+      ...newFiles.map(function (file) {
+        return {
+          name: file.name,
+          size: file.size,
+          type: file.type
+        };
+      })
+    ];
+
     return HttpResponse.json(
       {
         message: "게시글이 수정되었습니다.",
         post: post
       },
-      {
-        status: 200
-      }
+      { status: 200 }
     );
-
   }),
 
   /* 게시글 삭제 API */
