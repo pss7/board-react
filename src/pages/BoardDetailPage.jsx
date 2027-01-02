@@ -114,6 +114,21 @@ export default function BoardDetailPage() {
 
                     {/* 게시글 내용 */}
                     <div className="boardDetailContent">
+
+                      {boardData.files && boardData.files.length > 0 && (
+                        <div className="boardFileBox">
+                          <ul className="fileList">
+                            {boardData.files.map(function (file, index) {
+                              return (
+                                <li key={`${file.name}-${index}`}>
+                                  <span>{file.name}</span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      )}
+
                       <p>
                         {boardData.content}
                       </p>

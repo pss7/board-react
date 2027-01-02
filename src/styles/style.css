@@ -262,6 +262,10 @@ main {
   white-space: pre-wrap;
 }
 
+.boardDetailContent .boardFileBox {
+  margin-bottom: 20px;
+}
+
 /* 게시판 상세 하단 버튼 */
 .boardDetailBox+.boardBtnBox {
   justify-content: space-between;
